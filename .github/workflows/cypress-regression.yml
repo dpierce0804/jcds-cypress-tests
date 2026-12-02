@@ -1,8 +1,11 @@
+
 name: Cypress Regression
+
 on:
   schedule:
     - cron: '30 3 * * *'
       timezone: America/Los_Angeles
+
   workflow_dispatch:
     inputs:
       browser:
@@ -10,28 +13,57 @@ on:
         type: choice
         options: [chrome, firefox, electron]
         default: chrome
+
 permissions:
   contents: read
+
 concurrency:
   group: cypress-regression-${{ github.ref }}
   cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     env:
       CYPRESS_BASE_URL: ${{ vars.BASE_URL || 'https://jaxencreekdroneservices.com' }}
+
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
         with:
           node-version: '24'
+          cache: 'npm'
+
+      - name: Display environment versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate TypeScript
+        run: npm run typecheck
+
+      - name: Verify Cypress installation
+        run: npx cypress verify
+
+      - name: Display Cypress environment
+        run: npx cypress info
+
       - name: Run regression tests
         uses: cypress-io/github-action@v7
         with:
-          build: npm run typecheck
-          wait-on: ${{ vars.BASE_URL || 'https://jaxencreekdroneservices.com' }}
+          install: false
+          wait-on: ${{ env.CYPRESS_BASE_URL }}
+          wait-on-timeout: 120
           command: npm run test:regression -- --browser ${{ inputs.browser || 'chrome' }}
+
       - name: Save JUnit results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v6
@@ -40,6 +72,7 @@ jobs:
           path: reports/junit/
           retention-days: 7
           if-no-files-found: ignore
+
       - name: Save failure screenshots and videos
         if: failure()
         uses: actions/upload-artifact@v6
@@ -50,6 +83,7 @@ jobs:
             cypress/videos/
           retention-days: 3
           if-no-files-found: ignore
+
       - name: Send results to Slack
         if: always() && github.event_name != 'pull_request'
         continue-on-error: true
