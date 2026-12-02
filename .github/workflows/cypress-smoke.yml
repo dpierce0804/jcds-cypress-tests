@@ -26,8 +26,8 @@ jobs:
     env:
       CYPRESS_BASE_URL: ${{ vars.BASE_URL || 'https://jaxencreekdroneservices.com' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Run smoke tests
@@ -38,7 +38,7 @@ jobs:
           command: npm run test:smoke -- --browser ${{ inputs.browser || 'chrome' }}
       - name: Save JUnit results
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: smoke-results-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/junit/
@@ -46,7 +46,7 @@ jobs:
           if-no-files-found: ignore
       - name: Save failure screenshots and videos
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: smoke-failure-media-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
