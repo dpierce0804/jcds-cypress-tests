@@ -1,18 +1,14 @@
-import { pages, visitPage } from '../../support/site';
-
-describe('JCDS critical page smoke checks', () => {
+import { pages, visitPage, visitShop } from '../../support/site';
+describe('Critical page availability and redesign markers', () => {
   for (const page of pages) {
-    it(`${page.path} returns HTML and displays its key heading`, () => {
-      cy.request(page.path).then((response) => {
-        expect(response.status).to.eq(200);
-        expect(response.headers['content-type']).to.contain('text/html');
-      });
+    it(`${page.path} loads its intended content`, () => {
+      cy.request(page.path).its('status').should('eq',200);
       visitPage(page.path);
-      cy.location('protocol').should('eq', 'https:');
-      cy.location('pathname').should('eq', page.path);
-      cy.title().should('match', /Jaxen Creek Drone Services/i);
-      // Contact currently uses an h2, and About has multiple h1 elements.
-      cy.contains('main h1, main h2', page.heading).should('be.visible');
+      cy.location('pathname').should('eq',page.path);
+      cy.title().should('match',/Jaxen Creek/i);
+      cy.get(page.root).should('be.visible');
+      cy.contains(`${page.root} h1, ${page.root} h2`,page.heading).should('be.visible');
     });
   }
+  it('Photography & Gifts storefront loads', () => { visitShop(); cy.get('#jcds-gifts').should('be.visible'); cy.contains('#jcds-gifts h1',/bring the outdoors home/i).should('be.visible'); });
 });

@@ -1,6 +1,7 @@
 import { defineConfig } from 'cypress';
 export default defineConfig({
   video: true,
+  expose: { shopPath: process.env.JCDS_SHOP_PATH || "", customPrintPath: process.env.JCDS_CUSTOM_PRINT_PATH || "" },
   allowCypressEnv: false,
   screenshotOnRunFailure: true,
   retries: { runMode: 1, openMode: 0 },

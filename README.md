@@ -1,27 +1,36 @@
-# JCDS Cypress website tests
+# JCDS Cypress website tests — website redesign baseline
 
-Scheduled production website checks for https://jaxencreekdroneservices.com.
+Production-safe browser checks for https://jaxencreekdroneservices.com.
 
-```bash
+## Run locally
+
+Use Node 24 (`nvm use`), then:
+
+```sh
 npm ci
 npm run typecheck
-npm run test:smoke
-npm run test:regression
+npm run test:smoke -- --browser chrome
+npm run test:regression -- --browser chrome
 ```
 
-`npm run cy:open` opens interactive Cypress. No local web server is needed.
+Use `npm run cy:open` for interactive debugging. No local server is needed. Full regression includes smoke. Tests use the exact section IDs and content in the December 2026 delivered redesign HTML. If a deployment has older markup, tests should fail instead of silently accepting the old design.
 
-Smoke checks six critical pages. Full regression runs 29 tests covering navigation,
-mobile pet-search navigation, service anchors, pricing, FAQ behavior, contact links,
-and pet-request form structure. No forms are submitted.
+## Storefront configuration
 
-Workflows run smoke weekdays at 7:15 AM and regression daily at 3:30 AM Pacific,
-with manual browser selection. Smoke also runs on pushes and pull requests to main.
-A repository variable `BASE_URL` can override the target; leave it unset for JCDS.
+The shop slug and custom print form slug could not be independently verified. Set these optional GitHub repository **Actions variables** (Settings → Secrets and variables → Actions → Variables), or shell variables before running:
 
-JUnit reports are retained seven days; failure media three days. Optional Slack
-uses the `SLACK_WEBHOOK_URL` Actions secret. Enable GitHub's Actions email
-notifications in account settings if desired.
+- `JCDS_SHOP_PATH`: actual path of the Photography & Gifts shop, beginning with `/`. Otherwise the suite tries to discover it from the site's header/footer links.
+- `JCDS_CUSTOM_PRINT_PATH`: actual path of the dedicated custom print form. Otherwise the test follows the custom quote link and requires it to lead to a dedicated form rather than `/contact`.
+- `BASE_URL`: GitHub override for the production base URL. Locally use `CYPRESS_BASE_URL`. The supplied redesign includes absolute production links; changing the target domain may require changing those links and expectations as well.
 
-See [INSTALL-JCDS.md](INSTALL-JCDS.md) for the migration steps, three observed
-website defects that currently cause regression failures, and validation limits.
+The supplied store HTML has a custom quote link pointing to `/contact`. Correct it in Squarespace if it still does so. Setting the form override checks the form itself; it does not repair the link.
+
+## Coverage and safe boundaries
+
+See [VALIDATION.md](VALIDATION.md) for the coverage matrix, remaining manual QA and validation status. No tests submit a form, add inventory to a cart, complete checkout, send email/SMS or place orders. Native product links, prices and purchase-control visibility are checked. Actual payment, fulfillment, form delivery and Printify/Printique integration require manual or separately provisioned staging tests.
+
+## GitHub Actions
+
+Existing schedules retained: smoke weekdays at 7:15 AM Pacific; regression daily at 3:30 AM Pacific. Smoke also runs on pushes and pull requests to main. Manual browser choice remains. Node 24, existing action versions, JUnit reporting, failure screenshots/videos and optional Slack notifications remain in place. Regression timeout extended to 60 minutes for expanded coverage. No credentials are included. Configure `SLACK_WEBHOOK_URL` as a secret only if desired.
+
+See [INSTALL-JCDS.md](INSTALL-JCDS.md) for safe migration into your existing Git repository.

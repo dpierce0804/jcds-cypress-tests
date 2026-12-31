@@ -22,9 +22,11 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CYPRESS_BASE_URL: ${{ vars.BASE_URL || 'https://jaxencreekdroneservices.com' }}
+      JCDS_SHOP_PATH: ${{ vars.JCDS_SHOP_PATH || '/shop' }}
+      JCDS_CUSTOM_PRINT_PATH: ${{ vars.JCDS_CUSTOM_PRINT_PATH }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
